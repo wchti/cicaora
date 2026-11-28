@@ -1,5 +1,5 @@
 // Cicaóra offline gyorsítótár. Új verziónál növeld a VERSION értékét.
-const VERSION = 'cicaora-v4';
+const VERSION = 'cicaora-v5';
 const SHELL = [
   './',
   'index.html',
@@ -10,6 +10,7 @@ const SHELL = [
   'sounds/meow1.mp3',
   'sounds/meow2.mp3',
   'sounds/meow3.mp3',
+  'sounds/meow4.mp3',
   'sounds/purr.mp3'
 ];
 
