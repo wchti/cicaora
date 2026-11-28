@@ -343,7 +343,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     <section class="panel" id="run" hidden>
       <div id="digits">3:00</div>
       <div class="row">
-        <button class="btn pfuj" id="pfujBtn">Pfujjj!</button>
+        <button class="btn pfuj" id="pfujBtn">Pföjjj!</button>
         <button class="btn" id="pauseBtn">Szünet</button>
         <button class="btn" id="stopBtn">Leállítás</button>
       </div>
@@ -480,7 +480,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     lfo.start(t); lfo.stop(t + dur);
   }
 
-  // "Pfujjj": ha van sounds/pfuj.mp3 (pl. saját felvétel), azt játssza, különben szintetizált p-f-ujjj.
+  // "Pföjjj": ha van sounds/pfuj.mp3 (pl. saját felvétel), azt játssza, különben szintetizált p-f-öjjj.
   function pfujSound() {
     if (!canPlay()) return;
     if (bufs.pfuj.length) { playBuffer(bufs.pfuj[0], { vol: 1.2 }); return; }
@@ -498,9 +498,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     o.frequency.setValueAtTime(290, tv); o.frequency.linearRampToValueAtTime(320, tv + 0.15); o.frequency.exponentialRampToValueAtTime(200, tv + len);
     const lfo = ac.createOscillator(); lfo.frequency.value = 7;
     const lg = ac.createGain(); lg.gain.value = 6; lfo.connect(lg).connect(o.frequency);
-    const f1 = ac.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 5; f1.frequency.value = 320;
+    const f1 = ac.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 5; f1.frequency.value = 420;
     const f2 = ac.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 7;
-    f2.frequency.setValueAtTime(760, tv); f2.frequency.setValueAtTime(760, tv + 0.25); f2.frequency.linearRampToValueAtTime(2300, tv + 0.55);
+    f2.frequency.setValueAtTime(1450, tv); f2.frequency.setValueAtTime(1450, tv + 0.25); f2.frequency.linearRampToValueAtTime(2300, tv + 0.55);
     const g = ac.createGain();
     g.gain.setValueAtTime(0.0001, tv); g.gain.exponentialRampToValueAtTime(2.2, tv + 0.06);
     g.gain.setValueAtTime(2.2, tv + len * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, tv + len);
@@ -750,7 +750,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     earR.animate(hold('rotate(0deg)', 'rotate(28deg)'), { duration: 2300 });
     head.animate(hold('none', 'translateY(6px) rotate(-6deg) scale(0.96)'), { duration: 2300, easing: 'ease-in-out' });
     await sleep(350);
-    say('Pfujjj!', 1700);
+    say('Pföjjj!', 1700);
     pfujSound();
     tongue.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)', offset: 0.2 }, { transform: 'scaleY(1)', offset: 0.8 }, { transform: 'scaleY(0)' }], { duration: 1100 });
     const a = 'translate(-4px, -124px) rotate(-15deg)', b = 'translate(-22px, -124px) rotate(-40deg)';
