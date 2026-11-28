@@ -138,12 +138,12 @@ h1 {
   transform: skewX(30deg) rotate(45deg);
 }
 .bubble.show { transform: scale(1) rotate(-5deg); }
-.star {
-  position: absolute; left: 50%; top: 50%;
-  width: 26px; height: 26px; margin: -13px 0 0 -13px;
-  background: var(--amber);
-  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-  pointer-events: none; z-index: 3;
+#body { transform-box: fill-box; transform-origin: 50% 100%; }
+.zzz {
+  position: absolute; left: 64%; top: 30%;
+  font: 800 1.4rem/1 var(--display); color: var(--cream);
+  text-shadow: 0 2px 0 rgba(0,0,0,.25);
+  pointer-events: none; z-index: 3; opacity: 0;
 }
 
 /* fapult */
@@ -233,7 +233,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
         <g id="cat" clip-path="url(#win)">
           <g filter="url(#fluff)">
             <path class="tail" d="M70 112 C138 104 150 46 124 8" fill="none" stroke="var(--fur)" stroke-width="20" stroke-linecap="round"/>
-            <path d="M-104 170 C-108 96 -92 44 -62 18 L62 18 C92 44 108 96 104 170 Z" fill="var(--fur)"/>
+            <path id="body" d="M-104 170 C-108 96 -92 44 -62 18 L62 18 C92 44 108 96 104 170 Z" fill="var(--fur)"/>
           </g>
 
           <g class="head">
@@ -386,7 +386,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
 
   /* ---------- hang ---------- */
   // Igazi felvételek a sounds/ mappából; ha nincsenek meg, szintetizált tartalék szól.
-  const SOUND_FILES = { meow: ['sounds/meow1.mp3', 'sounds/meow2.mp3', 'sounds/meow3.mp3', 'sounds/meow4.mp3'], purr: ['sounds/purr.mp3'], pfuj: ['sounds/pfuj.mp3'] };
+  const SOUND_FILES = { meow: ['sounds/meow1.mp3', 'sounds/meow2.mp3', 'sounds/meow3.mp3', 'sounds/meow4.mp3'], purr: ['sounds/purr.mp3'], pfuj: ['sounds/meow4.mp3'] };
   const bufs = { meow: [], purr: [], pfuj: [] };
   let ac = null, master = null, noiseBuf = null, loadStarted = false;
 
@@ -567,18 +567,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 8; bp.frequency.value = hi ? 3200 : 2300;
     const g = ac.createGain(); g.gain.setValueAtTime(0.8, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
     s.connect(bp).connect(g).connect(master);
-  }
-
-  function jingle() {
-    if (!canPlay()) return;
-    const t0 = ac.currentTime + 0.02;
-    [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => {
-      const t = t0 + i * 0.13;
-      const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
-      const g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + (i === 5 ? 0.6 : 0.2));
-      o.connect(g).connect(master); o.start(t); o.stop(t + 0.65);
-    });
   }
 
   /* ---------- óra ---------- */
@@ -870,47 +858,63 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     }
   }
 
+  // Lejárt az idő: a cica ásít egyet, lefekszik a mancsaira, és alszik, amíg az "Újra" gombot meg nem nyomják.
+  const bodyEl = $('#body'), tailEl = $('.tail');
+  let zzzTimer = null;
   async function finish() {
     running = false; clearTimeout(timer);
     releaseAwake();
     showPanel(done);
     celebrating = true;
     while (busy) await sleep(50);
-    pupilMode = 'free'; setPupils(0, 0);
-    blissful(true);
-    jingle();
-    stars();
-    say('Miaú!', 1600);
-    setTimeout(() => meowSound(1.08, 0.5), 850);
-    setTimeout(() => purrSound(2), 2000);
+    pupilMode = 'free'; setPupils(0, -2);
+    await sleep(300);
+    await yawn();
+    lidTo(0.55);
+    await sleep(600);
+    const down = 'translateY(52px) rotate(-4deg) scale(0.94)';
+    const opts = { duration: 1500, easing: 'ease-in-out', fill: 'forwards' };
+    const h = head.animate([{ transform: 'none' }, { transform: down }], opts);
+    bodyEl.animate([{ transform: 'none' }, { transform: 'translateY(24px) scaleY(0.9)' }], opts);
+    earL.animate([{ transform: 'none' }, { transform: 'rotate(-12deg)' }], opts);
+    earR.animate([{ transform: 'none' }, { transform: 'rotate(12deg)' }], opts);
+    setTimeout(() => blissful(true), 700);
+    tailEl.style.animationDuration = '8s';
+    await h.finished;
+    if (!celebrating) return;
     head.animate([
-      { transform: 'none' }, { transform: 'rotate(-8deg) translateY(-6px)' }, { transform: 'rotate(8deg) translateY(-6px)' },
-      { transform: 'rotate(-8deg) translateY(-6px)' }, { transform: 'none' }
-    ], { duration: 1800, easing: 'ease-in-out' });
-    pawL.animate([{ transform: 'none' }, { transform: 'translate(-6px,-40px) rotate(20deg)' }, { transform: 'none' }], { duration: 900, iterations: 2, easing: 'ease-in-out' });
-    pawR.animate([{ transform: 'none' }, { transform: 'translate(6px,-40px) rotate(-20deg)' }, { transform: 'none' }], { duration: 900, iterations: 2, easing: 'ease-in-out' });
-    await sleep(4000);
-    blissful(false);
-    pupilMode = 'follow'; followFish();
-    celebrating = false;
+      { transform: down },
+      { transform: 'translateY(50px) rotate(-4deg) scale(0.956)' },
+      { transform: down }
+    ], { duration: 3400, iterations: Infinity, easing: 'ease-in-out' });
+    purrSound(3);
+    startZzz();
   }
 
-  function stars() {
-    for (let i = 0; i < 22; i++) {
-      const s = document.createElement('div');
-      s.className = 'star';
-      const a = (i / 22) * Math.PI * 2 + rand(-0.15, 0.15);
-      const d = rand(110, 230);
-      const sc = rand(0.6, 1.4);
-      if (i % 3 === 0) s.style.background = 'var(--cream)';
-      if (i % 3 === 1) s.style.background = 'var(--red)';
-      clockWrap.appendChild(s);
-      s.animate([
-        { transform: 'translate(0,0) scale(0) rotate(0deg)', opacity: 1 },
-        { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) scale(${sc}) rotate(${rand(-200, 200)}deg)`, opacity: 1, offset: 0.7 },
-        { transform: `translate(${Math.cos(a) * d * 1.1}px, ${Math.sin(a) * d * 1.1 + 40}px) scale(${sc * 0.8}) rotate(${rand(-300, 300)}deg)`, opacity: 0 }
-      ], { duration: rand(1300, 1900), easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => s.remove());
-    }
+  function startZzz() {
+    const spawn = () => {
+      const z = document.createElement('div');
+      z.className = 'zzz';
+      z.textContent = 'z';
+      z.style.fontSize = rand(1.1, 1.9).toFixed(2) + 'rem';
+      clockWrap.appendChild(z);
+      z.animate([
+        { transform: 'translate(0, 0) rotate(-10deg)', opacity: 0 },
+        { opacity: 1, offset: 0.25 },
+        { transform: `translate(${rand(20, 55)}px, -${rand(60, 95)}px) rotate(12deg)`, opacity: 0 }
+      ], { duration: 2800, easing: 'ease-out' }).finished.then(() => z.remove());
+    };
+    spawn();
+    zzzTimer = setInterval(spawn, 1200);
+  }
+
+  function wake() {
+    clearInterval(zzzTimer); zzzTimer = null;
+    [head, bodyEl, earL, earR].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+    tailEl.style.animationDuration = '';
+    blissful(false);
+    celebrating = false;
+    pupilMode = 'follow'; followFish();
   }
 
   /* ---------- vezérlők ---------- */
@@ -936,7 +940,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     while (busy) await sleep(60);
     act(pfuj);
   });
-  $('#againBtn').addEventListener('click', () => { celebrating = false; blissful(false); stop(); });
+  $('#againBtn').addEventListener('click', () => { wake(); stop(); });
   document.addEventListener('pointerdown', unlockAudio, { once: true });
 
   updateSetup();
