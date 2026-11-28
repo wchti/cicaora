@@ -116,6 +116,9 @@ h1 {
 .paw { transform-box: fill-box; transform-origin: 50% 50%; }
 #happy { opacity: 0; transition: opacity .2s; }
 #grin { transition: opacity .2s; }
+#wrinkle { opacity: 0; transition: opacity .15s; }
+#stink path { opacity: 0; }
+.btn.pfuj { background: #b9c98a; }
 
 .bubble {
   position: absolute; top: 3%; right: -1%;
@@ -272,6 +275,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
               <path d="M-24 -4 L-118 -18 M-24 2 L-120 6 M-22 8 L-110 26"/>
               <path d="M24 -4 L118 -18 M24 2 L120 6 M22 8 L110 26"/>
             </g>
+            <g id="wrinkle" fill="none" stroke="#8f8578" stroke-width="2.2" stroke-linecap="round">
+              <path d="M-11 -20 q5 -3 9 0 M2 -20 q5 -3 9 0 M-6 -26 q6 -3 12 0"/>
+            </g>
             <path d="M-7 -13 L7 -13 L0 -5 Z" fill="#b77b6e" stroke="#b77b6e" stroke-width="2" stroke-linejoin="round"/>
             <path id="grin" d="M0 -5 v5 M-10 4 q10 5 10 -4 q0 9 10 4" fill="none" stroke="#8f8578" stroke-width="2.2" stroke-linecap="round"/>
             <g id="mouth">
@@ -293,6 +299,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
           <g class="paw pawR">
             <ellipse cx="40" cy="122" rx="25" ry="13" fill="var(--fur)"/>
             <path d="M30 116 v8 M40 114 v9 M50 116 v8" stroke="#3b3a3d" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g id="stink" fill="none" stroke="#a9bf6a" stroke-width="5" stroke-linecap="round">
+            <path d="M-104 116 q-9 -11 0 -22 q9 -11 0 -22 q-9 -11 0 -22"/>
+            <path d="M-66 112 q-9 -11 0 -22 q9 -11 0 -22 q-9 -11 0 -22"/>
+            <path d="M72 112 q-9 -11 0 -22 q9 -11 0 -22 q-9 -11 0 -22"/>
+            <path d="M108 116 q-9 -11 0 -22 q9 -11 0 -22 q-9 -11 0 -22"/>
           </g>
         </g>
 
@@ -331,6 +343,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     <section class="panel" id="run" hidden>
       <div id="digits">3:00</div>
       <div class="row">
+        <button class="btn pfuj" id="pfujBtn">Pfujjj!</button>
         <button class="btn" id="pauseBtn">Szünet</button>
         <button class="btn" id="stopBtn">Leállítás</button>
       </div>
@@ -364,8 +377,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
 
   /* ---------- hang ---------- */
   // Igazi felvételek a sounds/ mappából; ha nincsenek meg, szintetizált tartalék szól.
-  const SOUND_FILES = { meow: ['sounds/meow1.mp3', 'sounds/meow2.mp3', 'sounds/meow3.mp3', 'sounds/meow4.mp3'], purr: ['sounds/purr.mp3'] };
-  const bufs = { meow: [], purr: [] };
+  const SOUND_FILES = { meow: ['sounds/meow1.mp3', 'sounds/meow2.mp3', 'sounds/meow3.mp3', 'sounds/meow4.mp3'], purr: ['sounds/purr.mp3'], pfuj: ['sounds/pfuj.mp3'] };
+  const bufs = { meow: [], purr: [], pfuj: [] };
   let ac = null, master = null, noiseBuf = null, loadStarted = false;
 
   function unlockAudio() {
@@ -465,6 +478,39 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     env.gain.setValueAtTime(1.6, t + dur - 0.4); env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(lp).connect(am).connect(env).connect(master);
     lfo.start(t); lfo.stop(t + dur);
+  }
+
+  // "Pfujjj": ha van sounds/pfuj.mp3 (pl. saját felvétel), azt játssza, különben szintetizált p-f-ujjj.
+  function pfujSound() {
+    if (!canPlay()) return;
+    if (bufs.pfuj.length) { playBuffer(bufs.pfuj[0], { vol: 1.2 }); return; }
+    const t = ac.currentTime + 0.01;
+    const p = noise(t, 0.05);
+    const plp = ac.createBiquadFilter(); plp.type = 'lowpass'; plp.frequency.value = 700;
+    const pg = ac.createGain(); pg.gain.setValueAtTime(1.4, t); pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    p.connect(plp).connect(pg).connect(master);
+    const f = noise(t + 0.02, 0.36);
+    const fb = ac.createBiquadFilter(); fb.type = 'bandpass'; fb.frequency.value = 4200; fb.Q.value = 0.7;
+    const fg = ac.createGain(); fg.gain.setValueAtTime(0.0001, t + 0.02); fg.gain.exponentialRampToValueAtTime(0.8, t + 0.08); fg.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+    f.connect(fb).connect(fg).connect(master);
+    const tv = t + 0.3, len = 0.8;
+    const o = ac.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(290, tv); o.frequency.linearRampToValueAtTime(320, tv + 0.15); o.frequency.exponentialRampToValueAtTime(200, tv + len);
+    const lfo = ac.createOscillator(); lfo.frequency.value = 7;
+    const lg = ac.createGain(); lg.gain.value = 6; lfo.connect(lg).connect(o.frequency);
+    const f1 = ac.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 5; f1.frequency.value = 320;
+    const f2 = ac.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 7;
+    f2.frequency.setValueAtTime(760, tv); f2.frequency.setValueAtTime(760, tv + 0.25); f2.frequency.linearRampToValueAtTime(2300, tv + 0.55);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, tv); g.gain.exponentialRampToValueAtTime(2.2, tv + 0.06);
+    g.gain.setValueAtTime(2.2, tv + len * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, tv + len);
+    const g2 = ac.createGain(); g2.gain.value = 0.7;
+    o.connect(f1).connect(g); o.connect(f2).connect(g2).connect(g); g.connect(master);
+    o.start(tv); lfo.start(tv); o.stop(tv + len + 0.05); lfo.stop(tv + len + 0.05);
+    const z = noise(tv + 0.45, 0.4);
+    const zb = ac.createBiquadFilter(); zb.type = 'highpass'; zb.frequency.value = 3000;
+    const zg = ac.createGain(); zg.gain.setValueAtTime(0.0001, tv + 0.45); zg.gain.exponentialRampToValueAtTime(0.18, tv + 0.6); zg.gain.exponentialRampToValueAtTime(0.0001, tv + 0.85);
+    z.connect(zb).connect(zg).connect(master);
   }
 
   function lapSound() {
@@ -684,6 +730,40 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     blink();
   }
 
+  function showStink() {
+    const ps = $$('#stink path');
+    return Promise.all(ps.map((p, i) => p.animate([
+      { transform: 'translateY(24px)', opacity: 0 },
+      { transform: 'translateY(-6px)', opacity: 1, offset: 0.4 },
+      { transform: 'translateY(-48px)', opacity: 0 }
+    ], { duration: 1800, delay: i * 180, easing: 'ease-out' }).finished));
+  }
+
+  async function pfuj() {
+    pupilMode = 'free'; setPupils(0, 4);
+    lidTo(0.55);
+    const wrinkle = $('#wrinkle');
+    wrinkle.style.opacity = '1';
+    const stink = showStink();
+    const hold = (a, b) => [{ transform: a }, { transform: b, offset: 0.15 }, { transform: b, offset: 0.85 }, { transform: a }];
+    earL.animate(hold('rotate(0deg)', 'rotate(-28deg)'), { duration: 2300 });
+    earR.animate(hold('rotate(0deg)', 'rotate(28deg)'), { duration: 2300 });
+    head.animate(hold('none', 'translateY(6px) rotate(-6deg) scale(0.96)'), { duration: 2300, easing: 'ease-in-out' });
+    await sleep(350);
+    say('Pfujjj!', 1700);
+    pfujSound();
+    tongue.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)', offset: 0.2 }, { transform: 'scaleY(1)', offset: 0.8 }, { transform: 'scaleY(0)' }], { duration: 1100 });
+    const a = 'translate(-4px, -124px) rotate(-15deg)', b = 'translate(-22px, -124px) rotate(-40deg)';
+    await pawR.animate([
+      { transform: 'none' }, { transform: a, offset: 0.2 }, { transform: b, offset: 0.35 }, { transform: a, offset: 0.5 },
+      { transform: b, offset: 0.65 }, { transform: a, offset: 0.8 }, { transform: 'none' }
+    ], { duration: 1600, easing: 'ease-in-out' }).finished;
+    await stink;
+    wrinkle.style.opacity = '0';
+    lidTo(0);
+    pupilMode = 'follow'; followFish();
+  }
+
   const actions = [
     [lookAround, 3], [meow, 3], [lick, 3], [earTwitch, 2],
     [headTilt, 2], [purr, 1.5], [yawn, 1], [sneeze, 0.6]
@@ -841,6 +921,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
   $('#startBtn').addEventListener('click', start);
   $('#stopBtn').addEventListener('click', stop);
   pauseBtn.addEventListener('click', togglePause);
+  $('#pfujBtn').addEventListener('click', async () => {
+    unlockAudio();
+    if (celebrating) return;
+    while (busy) await sleep(60);
+    act(pfuj);
+  });
   $('#againBtn').addEventListener('click', () => { celebrating = false; blissful(false); stop(); });
   document.addEventListener('pointerdown', unlockAudio, { once: true });
 

@@ -1,5 +1,5 @@
 // Cicaóra offline gyorsítótár. Új verziónál növeld a VERSION értékét.
-const VERSION = 'cicaora-v1';
+const VERSION = 'cicaora-v2';
 const SHELL = [
   './',
   'index.html',
