@@ -118,7 +118,8 @@ h1 {
 #grin { transition: opacity .2s; }
 #wrinkle { opacity: 0; transition: opacity .15s; }
 #stink path { opacity: 0; }
-.btn.pfuj { background: #b9c98a; }
+.btn.pfuj { background: #b9c98a; padding: 4px 16px; display: inline-grid; place-items: center; }
+.btn.pfuj svg { width: 34px; height: 30px; display: block; }
 
 .bubble {
   position: absolute; top: 3%; right: -1%;
@@ -343,7 +344,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     <section class="panel" id="run" hidden>
       <div id="digits">3:00</div>
       <div class="row">
-        <button class="btn pfuj" id="pfujBtn">Pföjjj!</button>
+        <button class="btn pfuj" id="pfujBtn" aria-label="Pföjjj – kakis pelenka">
+          <svg viewBox="0 0 64 56" aria-hidden="true">
+            <path d="M32 4 C27 9 30 13 34 14 C24 14 20 19 22 24 C12 24 9 31 13 36 C4 37 3 45 8 49 C14 54 50 54 56 49 C61 45 60 37 51 36 C55 31 52 24 42 24 C44 19 40 14 34 14" fill="#7a4a2b" stroke="#1b1a1c" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M18 30 q14 5 28 0 M12 42 q20 6 40 0" fill="none" stroke="#5b3520" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="25" cy="38" r="3.4" fill="#efe3c8"/><circle cx="39" cy="38" r="3.4" fill="#efe3c8"/>
+            <circle cx="25.6" cy="38.6" r="1.7" fill="#1b1a1c"/><circle cx="39.6" cy="38.6" r="1.7" fill="#1b1a1c"/>
+            <path d="M27 45 q5 4 10 0" fill="none" stroke="#1b1a1c" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button class="btn" id="pauseBtn">Szünet</button>
         <button class="btn" id="stopBtn">Leállítás</button>
       </div>
@@ -377,7 +386,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
 
   /* ---------- hang ---------- */
   // Igazi felvételek a sounds/ mappából; ha nincsenek meg, szintetizált tartalék szól.
-  const SOUND_FILES = { meow: ['sounds/meow1.mp3', 'sounds/meow2.mp3', 'sounds/meow3.mp3', 'sounds/meow4.mp3'], purr: ['sounds/purr.mp3'], pfuj: ['sounds/pfuj.mp3'] };
+  const SOUND_FILES = { meow: ['sounds/meow1.mp3', 'sounds/meow2.mp3', 'sounds/meow3.mp3'], purr: ['sounds/purr.mp3'], pfuj: ['sounds/pfuj.mp3'] };
   const bufs = { meow: [], purr: [], pfuj: [] };
   let ac = null, master = null, noiseBuf = null, loadStarted = false;
 
@@ -434,7 +443,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     if (!canPlay()) return len;
     if (bufs.meow.length) {
       const buf = pick(bufs.meow);
-      return playBuffer(buf, { rate: Math.min(1.15, Math.max(0.85, pitch)), vol: 1.2 * vol });
+      return playBuffer(buf, { rate: rand(0.97, 1.03), vol: 1.2 * vol });
     }
     const t = ac.currentTime + 0.01;
     const f0 = 430 * pitch;

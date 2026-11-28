@@ -1,5 +1,5 @@
 // Cicaóra offline gyorsítótár. Új verziónál növeld a VERSION értékét.
-const VERSION = 'cicaora-v3';
+const VERSION = 'cicaora-v4';
 const SHELL = [
   './',
   'index.html',
@@ -10,12 +10,11 @@ const SHELL = [
   'sounds/meow1.mp3',
   'sounds/meow2.mp3',
   'sounds/meow3.mp3',
-  'sounds/meow4.mp3',
   'sounds/purr.mp3'
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
