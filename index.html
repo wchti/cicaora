@@ -403,9 +403,32 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running') {
+      ac.resume().catch(() => {});
+      // iOS: egy néma minta lejátszása a koppintáson belül véglegesen "kinyitja" a hangot.
+      try {
+        const b = ac.createBuffer(1, 1, 22050);
+        const src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(0);
+      } catch {}
+    }
     if (!loadStarted) { loadStarted = true; loadSounds(); }
   }
+  // iPhone: szóljon akkor is, ha a telefon oldalsó kapcsolója némára van állítva (iOS 16.4+).
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  // A böngészők csak a koppintás végén (touchend, click) engedik a hangot, a lenyomáskor nem.
+  // Addig próbálkozunk minden koppintásnál, amíg a hang ténylegesen el nem indul.
+  const unlockEvents = ['touchend', 'click', 'keydown'];
+  const tryUnlock = () => {
+    unlockAudio();
+    if (ac && ac.state === 'running') unlockEvents.forEach(ev => document.removeEventListener(ev, tryUnlock, true));
+  };
+  unlockEvents.forEach(ev => document.addEventListener(ev, tryUnlock, true));
+  // Háttérből visszatérve (pl. hívás után) az iOS felfüggeszti a hangot: a következő koppintás újra kinyitja.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ac && ac.state !== 'running') {
+      unlockEvents.forEach(ev => document.addEventListener(ev, tryUnlock, true));
+    }
+  });
   async function loadSounds() {
     for (const [kind, list] of Object.entries(SOUND_FILES)) {
       for (const url of list) {
@@ -785,7 +808,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     }
   })();
 
-  cat.addEventListener('pointerdown', () => {
+  cat.addEventListener('click', () => {
     unlockAudio();
     if (celebrating) return;
     if (busy) { say('Miaú!'); meowSound(rand(1, 1.1), 0.5); return; }
@@ -941,7 +964,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amber); out
     act(pfuj);
   });
   $('#againBtn').addEventListener('click', () => { wake(); stop(); });
-  document.addEventListener('pointerdown', unlockAudio, { once: true });
 
   updateSetup();
 })();
