@@ -1,5 +1,5 @@
 // Cicaóra offline gyorsítótár. Új verziónál növeld a VERSION értékét.
-const VERSION = 'cicaora-v8';
+const VERSION = 'cicaora-v9';
 const SHELL = [
   './',
   'index.html',
@@ -34,10 +34,14 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(VERSION).then(c => c.put('index.html', copy));
+        // csak a kezdőlapot tesszük el offline használatra, és csak ha sikerült betölteni
+        const isHome = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+        if (res.ok && isHome) {
+          const copy = res.clone();
+          caches.open(VERSION).then(c => c.put('index.html', copy));
+        }
         return res;
-      }).catch(() => caches.match('index.html'))
+      }).catch(() => caches.match(url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') ? 'index.html' : req))
     );
     return;
   }
