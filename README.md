@@ -1,6 +1,6 @@
-# Cicaóra
+# Kakistopper
 
-Visszaszámláló óra egy nézelődő, nyalakodó, doromboló fekete cicával, hogy a pelenkázás nyugodtabban teljen.
+Visszaszámláló óra egy nézelődő, nyávogó, fintorgó cirmos cicával, hogy a pelenkázás nyugodtabban teljen.
 
 - Idő: 1, 2, 3, 5 perc vagy 30 másodperces lépésekben 15 percig
 - Telefonon a kezdőképernyőhöz adva önálló appként, internet nélkül is működik

@@ -1,5 +1,5 @@
 // Cicaóra offline gyorsítótár. Új verziónál növeld a VERSION értékét.
-const VERSION = 'cicaora-v9';
+const VERSION = 'kakistopper-v10';
 const SHELL = [
   './',
   'index.html',
@@ -11,7 +11,17 @@ const SHELL = [
   'sounds/meow2.mp3',
   'sounds/meow3.mp3',
   'sounds/meow4.mp3',
-  'sounds/purr.mp3'
+  'sounds/purr.mp3',
+  'img/papir.jpg',
+  'img/cica/f1.jpg',
+  'img/cica/f2.jpg',
+  'img/cica/f3.jpg',
+  'img/cica/f4.jpg',
+  'img/cica/f5.jpg',
+  'img/cica/f6.jpg',
+  'img/cica/f7.jpg',
+  'img/cica/f8.jpg',
+  'img/cica/f9.jpg'
 ];
 
 self.addEventListener('install', e => {
