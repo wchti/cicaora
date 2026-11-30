@@ -1,5 +1,5 @@
 // Cicaóra offline gyorsítótár. Új verziónál növeld a VERSION értékét.
-const VERSION = 'kakistopper-v10';
+const VERSION = 'kakistopper-v11';
 const SHELL = [
   './',
   'index.html',
